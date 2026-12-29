@@ -77,3 +77,13 @@ curl http://localhost:8000/health
 ```bash
 docker compose down
 ```
+
+## Почему «работа в production», а не `git push -f`
+
+| Аспект | Черновой R&D (`git push -f`) | Продакшен-реализация в проекте |
+| :--- | :--- | :--- |
+| **Зависимости** | Глобальное окружение или невоспроизводимый `pip freeze` | Изолированные группы (`runtime` vs `train`) и кроссплатформенный `uv.lock` |
+| **Обработка данных** | Код в ячейках Jupyter Notebook, риск *data leakage* | Валидированный ETL на `Polars` + кастомный `HeartDiseaseFeatureTransformer` внутри `Pipeline` |
+| **Артефакт модели** | Небезопасный `pickle` с жесткой привязкой к `__main__` | Безопасная сериализация `skops` с белым списком доверенных классов |
+| **Качество и тесты** | Ручной запуск «на глаз» | Автоматические Quality Gates (Ruff, `ty`, поведенческие тесты `pytest`) при сборке Docker |
+| **Инфраструктура** | Запуск через `python app.py` на локальной машине | Многостадийный `Dockerfile` (non-root user, `HEALTHCHECK`), `Docker Compose` и метрики Prometheus |
