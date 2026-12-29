@@ -1,0 +1,46 @@
+[project]
+name = "heart-disease-bayesian-maas"
+version = "0.1.0"
+description = "Bayesian Heart Disease Classification Model-as-a-Service (Sklearn Pipeline + FastAPI + Docker)"
+readme = "README.md"
+requires-python = ">=3.12,<3.13"
+# Зависимости финального runtime-образа: полноценный sklearn.Pipeline + skops без тяжелого PyMC
+dependencies = [
+    "fastapi>=0.115.6",
+    "uvicorn[standard]>=0.34.0",
+    "scikit-learn>=1.6.1",
+    "skops>=0.11.0",
+    "pandas>=2.2.3",
+    "numpy>=2.1.3",
+    "scipy>=1.15.1",
+    "pydantic>=2.10.4",
+    "prometheus-client>=0.21.1",
+]
+
+[dependency-groups]
+train = [
+    "pymc>=5.20.0",
+    "polars>=1.19.0",
+    "pyarrow>=18.1.0",
+    "optuna>=4.1.0",
+]
+
+dev = [
+    "pytest>=8.3.4",
+    "httpx>=0.28.1",
+    "ruff>=0.9.1",
+    "ty>=0.0.1a7",
+    "cookiecutter>=2.6.0",
+    "invoke>=2.2.0",
+]
+
+[tool.ruff]
+line-length = 120
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
