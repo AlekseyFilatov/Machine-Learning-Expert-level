@@ -1,0 +1,9 @@
+{
+  "project_name": "Heart Disease Bayesian MaaS",
+  "project_slug": "{{ cookiecutter.project_name.lower().replace(' ', '-').replace('_', '-') }}",
+  "author_name": "Filatov Aleksey",
+  "python_version": "3.12",
+  "api_port": "8000",
+  "clinical_risk_threshold": "0.35",
+  "bayesian_method": ["mcmc", "vi"]
+}

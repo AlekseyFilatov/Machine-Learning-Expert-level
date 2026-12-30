@@ -1,0 +1,38 @@
+name: CI Quality Gate & Docker Build
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+
+jobs:
+  quality-and-build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+
+      - name: Set up Python 3.12
+        run: uv python install 3.12
+
+      - name: Install dependencies
+        run: uv sync --frozen --all-groups
+
+      - name: Run Ruff (Lint & Format)
+        run: |
+          uv run ruff check .
+          uv run ruff format --check .
+
+      - name: Run ty (Type Check)
+        run: uv run ty check .
+
+      - name: Run Pytest
+        run: uv run pytest -v
+
+      - name: Build Docker image
+        run: docker build -t heart-bayesian-fastapi:ci .

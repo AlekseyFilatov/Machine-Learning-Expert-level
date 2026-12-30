@@ -1,0 +1,36 @@
+services:
+  heart-api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: heart-bayesian-fastapi:latest
+    container_name: heart-bayesian-service
+    ports:
+      - "8000:8000"
+    environment:
+      MODEL_PATH: /app/artifacts/model_pipeline.skops
+      DECISION_THRESHOLD: "0.35"
+      LOW_RISK_UPPER_BOUND: "0.25"
+      HIGH_RISK_LOWER_BOUND: "0.60"
+      UNCERTAINTY_ALERT_THRESHOLD: "0.20"
+      UVICORN_WORKERS: "2"
+      PORT: "8000"
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health')"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 5s
+
+  prometheus:
+    image: prom/prometheus:latest
+    container_name: heart-prometheus
+    profiles: ["monitoring"]
+    ports:
+      - "9090:9090"
+    volumes:
+      - ./prometheus.yml:/etc/prometheus/prometheus.yml:ro
+    depends_on:
+      heart-api:
+        condition: service_healthy
